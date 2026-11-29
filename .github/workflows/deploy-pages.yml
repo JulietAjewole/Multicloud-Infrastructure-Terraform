@@ -4,11 +4,15 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
- 
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -19,27 +23,26 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Pages
+
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-            python-version: "3.11"
-      - name: Render static showcase from application.py
-        run: |
-          pip install -r aws/app/requirements.txt
-          mkdir -p site/static
-          cp -r aws/app/static/* site/static/
-          PORT=8080 python aws/app/application.py &
-          SERVER_PID=$!
-          sleep 3
-          curl -fsSL http://127.0.0 -o site/index.html  
-          kill $SERVER_PID || true
-          sed -i 's|href="/static/|href="static/|g; s|src="/static/|src="static/|g' site/index.html
-      - name: Setup Pages
+          python-version: "3.11"
+
+      - name: Test static showcase builder
+        run: python -m unittest discover -s scripts -p "test_build_pages.py" -v
+
+      - name: Build static showcase
+        run: python scripts/build_pages.py site
+
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+
       - name: Upload static site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'site'
+          path: site
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

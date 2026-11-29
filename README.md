@@ -148,7 +148,14 @@ docs/                  Cloud architecture and deployment guides
 GitHub Actions runs focused AWS application tests, builds the database-provisioner package, checks Terraform formatting, validates the AWS/Azure/GCP configurations, and scans Terraform with Checkov.
 
 - [Terraform CI workflow](.github/workflows/terraform-ci.yml)
+- [GitHub Pages showcase workflow](.github/workflows/deploy-pages.yml)
 - [Workflow runs](https://github.com/JulietAjewole/Production-Multicloud-Infrastructure/actions)
+
+The Pages workflow publishes a static showcase on pushes to `main` or by manual
+dispatch. In GitHub repository settings, set Pages **Build and deployment** source
+to **GitHub Actions**. The showcase does not run the database health check; use
+the AWS application link for live status. To build it locally, run
+`python .\scripts\build_pages.py .\site`.
 
 ## Cloud-specific guides
 
