@@ -1,0 +1,104 @@
+name: Terraform CI
+
+on:
+  pull_request:
+    paths:
+      - "aws/**"
+      - "azure/**"
+      - "gcp/**"
+      - ".github/workflows/terraform-ci.yml"
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-aws-app:
+    name: Test AWS application
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: aws/app/requirements.txt
+
+      - name: Install application dependencies
+        run: python -m pip install -r aws/app/requirements.txt
+
+      - name: Run application tests
+        run: python -m unittest discover -s aws/app -p "test_*.py" -v
+
+  format:
+    name: Terraform format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+  validate:
+    name: Validate ${{ matrix.cloud }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cloud:
+          - aws
+          - azure
+          - gcp
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+
+      - name: Initialize providers without backend
+        working-directory: ${{ matrix.cloud }}
+        run: terraform init -backend=false -input=false
+
+      - name: Setup Python for AWS Lambda package
+        if: matrix.cloud == 'aws'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build database provisioner Lambda package
+        if: matrix.cloud == 'aws'
+        run: python aws/app/db_provisioner/build_package.py
+
+      - name: Validate configuration
+        working-directory: ${{ matrix.cloud }}
+        run: terraform validate
+
+  checkov:
+    name: Checkov security scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run Checkov
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: .
+          framework: terraform
+          soft_fail: false
+          quiet: true

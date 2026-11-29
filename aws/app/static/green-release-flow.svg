@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="360" viewBox="0 0 920 360" role="img" aria-labelledby="title description">
+  <title id="title">Health-checked green release and rollback flow</title>
+  <desc id="description">Review an infrastructure plan, refresh green application capacity, wait for the load balancer and database-backed health check, then route production traffic to green. Retain the previous blue target as a rollback path.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#2874e8"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", sans-serif; fill: #17243a; }
+      .number { font-size: 11px; font-weight: 700; letter-spacing: 1px; fill: #2874e8; }
+      .title { font-size: 14px; font-weight: 700; }
+      .detail { font-size: 11px; fill: #627087; }
+      .line { fill: none; stroke: #2874e8; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="920" height="360" rx="18" fill="#f3f6fb"/>
+
+  <g>
+    <rect x="24" y="63" width="194" height="151" rx="13" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="44" y="91" class="number">01 / REVIEW</text>
+    <text x="44" y="124" class="title">Plan the change</text>
+    <text x="44" y="151" class="detail">Review Terraform changes,</text>
+    <text x="44" y="170" class="detail">replacements, and cost</text>
+    <text x="44" y="189" class="detail">before approval.</text>
+  </g>
+
+  <g>
+    <rect x="250" y="63" width="194" height="151" rx="13" fill="#fff" stroke="#a9e3d3" stroke-width="2"/>
+    <text x="270" y="91" class="number" fill="#17836c">02 / REFRESH</text>
+    <text x="270" y="124" class="title">Update green</text>
+    <text x="270" y="151" class="detail">Auto Scaling replaces</text>
+    <text x="270" y="170" class="detail">instances with healthy</text>
+    <text x="270" y="189" class="detail">capacity safeguards.</text>
+  </g>
+
+  <g>
+    <rect x="476" y="63" width="194" height="151" rx="13" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="496" y="91" class="number">03 / VERIFY</text>
+    <text x="496" y="124" class="title">Wait for health</text>
+    <text x="496" y="151" class="detail">ALB checks /health;</text>
+    <text x="496" y="170" class="detail">the endpoint verifies</text>
+    <text x="496" y="189" class="detail">database connectivity.</text>
+  </g>
+
+  <g>
+    <rect x="702" y="63" width="194" height="151" rx="13" fill="#eafaf5" stroke="#39ae91" stroke-width="2"/>
+    <text x="722" y="91" class="number" fill="#17836c">04 / SERVE</text>
+    <text x="722" y="124" class="title">Route to green</text>
+    <text x="722" y="151" class="detail">ALB sends production</text>
+    <text x="722" y="170" class="detail">traffic to the verified</text>
+    <text x="722" y="189" class="detail">release.</text>
+  </g>
+
+  <path d="M218 139H244" class="line"/>
+  <path d="M444 139H470" class="line"/>
+  <path d="M670 139H696" class="line"/>
+
+  <rect x="24" y="250" width="872" height="72" rx="12" fill="#15243a"/>
+  <circle cx="53" cy="286" r="7" fill="#78e0c3"/>
+  <text x="74" y="281" font-size="12" font-weight="700" fill="#fff">CURRENT STATE: GREEN IS LIVE</text>
+  <text x="74" y="302" font-size="11" fill="#c1ccda">The previous blue target is retained as a rollback option; review and observe before retiring it.</text>
+</svg>

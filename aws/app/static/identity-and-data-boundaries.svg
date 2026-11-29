@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="470" viewBox="0 0 920 470" role="img" aria-labelledby="title description">
+  <title id="title">Application identity and database access boundaries</title>
+  <desc id="description">The EC2 role reads the application database secret and four named S3 objects: the creator portrait and three diagrams. A separate Lambda provisioner reads the RDS master secret and creates the application database principal. The provisioner explicitly grants CONNECT and does not change PostgreSQL default PUBLIC privileges.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#718096"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", sans-serif; fill: #17243a; }
+      .head { font-size: 11px; font-weight: 700; letter-spacing: 1px; fill: #627087; }
+      .main { font-size: 13px; font-weight: 700; }
+      .small { font-size: 11px; fill: #627087; }
+      .line { fill: none; stroke: #718096; stroke-width: 2; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="920" height="470" rx="18" fill="#f3f6fb"/>
+  <text x="36" y="34" class="head">PRINCIPAL</text>
+  <text x="330" y="34" class="head">NARROW PERMISSION</text>
+  <text x="650" y="34" class="head">RESOURCE</text>
+
+  <g>
+    <rect x="28" y="52" width="864" height="66" rx="11" fill="#fff"/>
+    <rect x="45" y="64" width="210" height="42" rx="8" fill="#eaf1ff"/>
+    <text x="150" y="90" text-anchor="middle" class="main">EC2 application role</text>
+    <text x="460" y="90" text-anchor="middle" class="small">GetSecretValue: app secret only</text>
+    <rect x="672" y="64" width="200" height="42" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="772" y="90" text-anchor="middle" class="main">App DB secret</text>
+    <path d="M255 85H340" class="line"/>
+    <path d="M576 85H664" class="line"/>
+  </g>
+
+  <g>
+    <rect x="28" y="126" width="864" height="66" rx="11" fill="#fff"/>
+    <rect x="45" y="138" width="210" height="42" rx="8" fill="#eaf1ff"/>
+    <text x="150" y="164" text-anchor="middle" class="main">EC2 application role</text>
+    <text x="460" y="164" text-anchor="middle" class="small">GetObject: 4 named objects</text>
+    <rect x="672" y="138" width="200" height="42" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="772" y="164" text-anchor="middle" class="main">Portrait + 3 diagrams</text>
+    <path d="M255 159H340" class="line"/>
+    <path d="M576 159H664" class="line"/>
+  </g>
+
+  <g>
+    <rect x="28" y="200" width="864" height="66" rx="11" fill="#fff"/>
+    <rect x="45" y="212" width="210" height="42" rx="8" fill="#fff3df"/>
+    <text x="150" y="238" text-anchor="middle" class="main">Provisioner Lambda role</text>
+    <text x="460" y="238" text-anchor="middle" class="small">GetSecretValue: RDS master secret</text>
+    <rect x="672" y="212" width="200" height="42" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="772" y="238" text-anchor="middle" class="main">RDS master secret</text>
+    <path d="M255 233H340" class="line"/>
+    <path d="M576 233H664" class="line"/>
+  </g>
+
+  <g>
+    <rect x="28" y="274" width="864" height="66" rx="11" fill="#fff"/>
+    <rect x="45" y="286" width="210" height="42" rx="8" fill="#fff3df"/>
+    <text x="150" y="312" text-anchor="middle" class="main">Provisioner Lambda</text>
+    <text x="460" y="312" text-anchor="middle" class="small">Creates dedicated app principal</text>
+    <rect x="672" y="286" width="200" height="42" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="772" y="312" text-anchor="middle" class="main">PostgreSQL roles</text>
+    <path d="M255 307H340" class="line"/>
+    <path d="M576 307H664" class="line"/>
+  </g>
+
+  <g>
+    <rect x="28" y="348" width="864" height="66" rx="11" fill="#fff"/>
+    <rect x="45" y="360" width="210" height="42" rx="8" fill="#eafaf5"/>
+    <text x="150" y="386" text-anchor="middle" class="main">Application DB principal</text>
+    <text x="460" y="386" text-anchor="middle" class="small">Explicit grant: CONNECT; no app-specific schema grants</text>
+    <rect x="672" y="360" width="200" height="42" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="772" y="386" text-anchor="middle" class="main">Application database</text>
+    <path d="M255 381H340" class="line"/>
+    <path d="M576 381H664" class="line"/>
+  </g>
+  <text x="36" y="447" class="small">PostgreSQL PUBLIC defaults are unchanged. Systems Manager permissions are omitted.</text>
+</svg>

@@ -1,0 +1,76 @@
+#!/bin/bash
+set -euo pipefail
+
+APP_DIR=/opt/production-multicloud-app
+
+dnf install -y python3.11 python3.11-pip
+install -d -o root -g root -m 0755 "$APP_DIR" "$APP_DIR/static"
+
+printf '%s' '${application_gzip_b64}' | base64 --decode | gzip --decompress > "$APP_DIR/application.py"
+printf '%s' '${requirements_gzip_b64}' | base64 --decode | gzip --decompress > "$APP_DIR/requirements.txt"
+printf '%s' '${index_gzip_b64}' | base64 --decode | gzip --decompress > "$APP_DIR/static/index.html"
+printf '%s' '${styles_gzip_b64}' | base64 --decode | gzip --decompress > "$APP_DIR/static/styles.css"
+printf '%s' '${app_js_gzip_b64}' | base64 --decode | gzip --decompress > "$APP_DIR/static/app.js"
+chmod 0644 "$APP_DIR/application.py" "$APP_DIR/requirements.txt" "$APP_DIR/static/"*
+
+python3.11 -m venv "$APP_DIR/venv"
+"$APP_DIR/venv/bin/pip" install --disable-pip-version-check --no-cache-dir \
+  --requirement "$APP_DIR/requirements.txt"
+
+download_app_asset() {
+  asset_key="$1"
+  destination="$2"
+  asset_name="$3"
+
+  for attempt in $(seq 1 6); do
+    if "$APP_DIR/venv/bin/python" -c \
+      'import boto3,sys; boto3.client("s3", region_name=sys.argv[1]).download_file(sys.argv[2], sys.argv[3], sys.argv[4])' \
+      "${aws_region}" "${creator_photo_bucket}" "$asset_key" "$destination"; then
+      return
+    fi
+    if [ "$attempt" -eq 6 ]; then
+      echo "Unable to download $asset_name from its private S3 object." >&2
+      exit 1
+    fi
+    sleep 10
+  done
+}
+
+download_app_asset "${creator_photo_key}" "${creator_photo_path}" "creator image"
+download_app_asset "diagrams/aws-platform-architecture.svg" "$APP_DIR/static/aws-platform-architecture.svg" "architecture diagram"
+download_app_asset "diagrams/identity-and-data-boundaries.svg" "$APP_DIR/static/identity-and-data-boundaries.svg" "access-boundaries diagram"
+download_app_asset "diagrams/green-release-flow.svg" "$APP_DIR/static/green-release-flow.svg" "release-flow diagram"
+chmod 0644 "$APP_DIR/static/"*
+
+cat > /etc/systemd/system/production-multicloud-app.service <<'UNIT'
+[Unit]
+Description=Production Multicloud application
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=nobody
+Group=nobody
+WorkingDirectory=/opt/production-multicloud-app
+Environment=APP_PORT=${app_port}
+Environment=AWS_REGION=${aws_region}
+Environment=AWS_DEFAULT_REGION=${aws_region}
+Environment=DATABASE_HOST=${database_host}
+Environment=DATABASE_PORT=${database_port}
+Environment=DATABASE_NAME=${database_name}
+Environment=DATABASE_SECRET_ARN=${database_secret_arn}
+ExecStart=/opt/production-multicloud-app/venv/bin/python /opt/production-multicloud-app/application.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now production-multicloud-app.service
