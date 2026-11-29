@@ -1,0 +1,41 @@
+name: Deploy Static Showcase to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+ 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/setup-python@v5
+        with:
+            python-version: "3.11"
+      - name: Render static showcase from application.py
+        run: |
+          pip install -r aws/app/requirements.txt
+          mkdir -p site/static
+          cp -r aws/app/static/* site/static/
+          python -c "import sys; sys.path.insert(0, 'aws/app'); import application; client = application.app.test_client(); open('site/index.html', 'wb').write(client.get('/').data)"
+          sed -i 's|href="/static/|href="static/|g; s|src="/static/|src="static/|g' site/index.html
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'site'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
