@@ -28,7 +28,11 @@ jobs:
           pip install -r aws/app/requirements.txt
           mkdir -p site/static
           cp -r aws/app/static/* site/static/
-          python -c "import sys; sys.path.insert(0, 'aws/app'); import application; client = application.app.test_client(); open('site/index.html', 'wb').write(client.get('/').data)"
+          PORT=8080 python aws/app/application.py &
+          SERVER_PID=$!
+          sleep 3
+          curl -fsSL http://127.0.0 -o site/index.html  
+          kill $SERVER_PID || true
           sed -i 's|href="/static/|href="static/|g; s|src="/static/|src="static/|g' site/index.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
