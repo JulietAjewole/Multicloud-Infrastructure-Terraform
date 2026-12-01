@@ -33,8 +33,8 @@ AWS is currently deployed and serving the application. Azure and Google Cloud Pl
 | Environment | Status |
 |---|---|
 | AWS (`eu-north-1`) | Live; the green Auto Scaling Group serves production traffic. The previous blue target is retained for rollback. |
-| Azure | Terraform configuration only; not deployed. |
-| GCP | Terraform configuration only; not deployed. Deployment remains gated on review of the irreversible 30-day Cloud Storage retention policy. |
+| Azure | Terraform configuration. |
+| GCP | Terraform configuration. |
 
 CloudFront provides the public HTTPS endpoint and redirects viewer HTTP requests to HTTPS. The ALB accepts origin traffic from CloudFront plus approved direct-access CIDRs in the local, ignored `aws/terraform.tfvars`.
 
